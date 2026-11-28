@@ -87,7 +87,7 @@ function render(){const L=SITE.L,u=L.ui,mail=SITE.mailHref();
  const honours=`<li class="gt-row gt-aw"><div class="gt-l"><span class="tile">${pix('medal')}</span><div><b>${x.aw}</b><span>${x.awSub}</span></div></div><div class="gt-tr" style="${grid};height:${TL.aw.length*26+12}px">${TL.aw.map(([t,ic],i)=>{const [r,e,n,dt]=C.aw[i],p=+X(t),R=p>55,early=t<TL.a;return `<p class="pin${R?' r':''}${early?' early':''}" tabindex="0" data-k="aw:${i}" aria-label="${r}, ${e}, ${n}, ${dt}" style="--pi:${i};${R?`right:${(100-p).toFixed(2)}%`:`left:${p}%`};top:${i*26+6}px">${early?`<i class="brk">${dt.slice(-4)}</i>`:''}${medal(ic)}<b>${r}</b><span>${e}<em>, ${n}</em></span></p>`}).join('')}</div></li>`;
  $('#experience').innerHTML=`<div class="wrap"><div class="shead"><h2>${x.h}</h2></div><ol class="gt">
   <li class="gt-row gt-axis" aria-hidden="true"><div class="gt-l"></div><div class="gt-tr">${yrs.map(y=>`<span style="left:${X(y)}%">${y}</span>`).join('')}<span class="now" style="left:${X(now)}%">${x.now}</span></div></li>
-  ${TL.rows.filter(r=>r[0]!=='ua').map(r=>row(r)).join('')}${honours}${row(TL.rows.find(r=>r[0]==='ua'),' gt-edu')}</ol><div class="gt-pop" role="tooltip"></div></div>`;
+  ${TL.rows.filter(r=>r[0]!=='ua').map(r=>row(r)).join('')}${row(TL.rows.find(r=>r[0]==='ua'),' gt-edu')}${honours}</ol><div class="gt-pop" role="tooltip"></div></div>`;
  const word=(a,ids,k,i)=>`<span class="w" style="--wi:${i}"${ids.length?` tabindex="0" data-s="${k}"`:''}>${a}${ids.length?`<i>${ids.map(tile).join('')}</i>`:''}</span>`;
  $('#skills').innerHTML=`<div class="wrap"><div class="shead"><h2>${u.skills.h}</h2><p>${u.skills.p}</p></div><div class="skw">
   ${C.sk.map(([g,ls],gi)=>`<section><h3>${g}</h3><p>${ls.map((l,i)=>word(l,M.sk[gi][i],gi+':'+i,i)).join(' ')}</p></section>`).join('')}
@@ -106,7 +106,8 @@ document.querySelectorAll('.langbtn').forEach(b=>b.addEventListener('click',()=>
 $('#themebtn').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();$('#clock').dispatchEvent(new MouseEvent('click',{clientX:e.clientX||r.left+r.width/2,clientY:e.clientY||r.top+r.height/2}))});
 const LQ='.btn,.ib,.pill,#ctl button,.gob,.nav button,.x,#card .links a,.press a,.bar-links a,.totown';
 const glow=e=>{const el=e.target.closest?.(LQ);if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')};
-addEventListener('pointermove',glow,{passive:true});addEventListener('pointerdown',glow,{passive:true});
+addEventListener('pointermove',glow,{passive:true});
+addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)document.documentElement.classList.add('kb')},true);addEventListener('pointerdown',()=>document.documentElement.classList.remove('kb'),true);addEventListener('pointerdown',glow,{passive:true});
 function popup(sec,sel,html){let tm,cur=null;const pop=()=>sec.querySelector('.gt-pop'),at=e=>e.target.closest?.(sel);
  const hide=now=>{clearTimeout(tm);tm=setTimeout(()=>{const p=pop();if(p)p.classList.remove('show','glide');cur=null},now===true?0:90)};
  const show=el=>{clearTimeout(tm);const p=pop(),h=html(el);if(!p||!h||el===cur)return;
@@ -129,7 +130,7 @@ popup($('#skills'),'[data-s]',el=>{const [g,i]=el.dataset.s.split(':'),L=SITE.L,
 const syncTheme=()=>seg($('#themebtn'),document.documentElement.dataset.theme==='dark',ICON.sun,ICON.moon);
 new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});syncTheme();
 
-let io,pillAt=null;
+const bar=$('#bar');let io,pillAt=null;
 function movePill(a){const box=$('#bar-links');let p=box.querySelector('.bar-pill');
  if(!p){p=document.createElement('span');p.className='bar-pill';p.setAttribute('aria-hidden','true');box.prepend(p);pillAt=null}
  if(!a){p.classList.remove('show');return}
@@ -139,11 +140,16 @@ function movePill(a){const box=$('#bar-links');let p=box.querySelector('.bar-pil
  if(!f||reduce()||(f.x===b.x&&f.w===b.w))return;
  const fw=b.x>f.x,l0=f.x,r0=f.x+f.w,l1=b.x,r1=b.x+b.w,ml=fw?l0+(l1-l0)*.25:l0+(l1-l0)*.85,mr=fw?r0+(r1-r0)*.85:r0+(r1-r0)*.25,o=fw?5:-5;
  p.animate([{transform:T(l0),width:f.w+'px',easing:'cubic-bezier(.45,0,.55,1)'},{transform:T(ml,.82),width:mr-ml+'px',offset:.4,easing:'cubic-bezier(.3,0,.2,1)'},{transform:T(l1+o*.6,1.04),width:b.w+Math.abs(o)*.4+'px',offset:.75},{transform:T(l1),width:b.w+'px'}],{duration:700})}
-function spy(){if(io)io.disconnect();if(!('IntersectionObserver' in window))return;const links=[...document.querySelectorAll('#bar-links a')];
- io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;let on=null;links.forEach(a=>{const m=a.getAttribute('href')==='#'+en.target.id;a.classList.toggle('on',m);if(m)on=a});movePill(on)}),{rootMargin:'-45% 0px -50% 0px'});
+const setCur=a=>{const c=$('#bar-cur span'),v=a?a.textContent:SITE.L.ui.menu;if(c.textContent===v)return;c.textContent=v;if(!reduce())c.animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:300,easing:'ease-out'})};
+const menu=o=>{bar.classList.toggle('menu',o);$('#bar-cur').setAttribute('aria-expanded',String(o))};
+$('#bar-cur').addEventListener('click',()=>menu(!bar.classList.contains('menu')));
+document.addEventListener('click',e=>{if(bar.classList.contains('menu')&&(e.target.closest('#bar-links a')||!e.target.closest('#bar')))menu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.classList.contains('menu')){menu(false);$('#bar-cur').focus()}});
+function spy(){setCur(null);if(io)io.disconnect();if(!('IntersectionObserver' in window))return;const links=[...document.querySelectorAll('#bar-links a')];
+ io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;let on=null;links.forEach(a=>{const m=a.getAttribute('href')==='#'+en.target.id;a.classList.toggle('on',m);if(m)on=a});movePill(on);setCur(on)}),{rootMargin:'-45% 0px -50% 0px'});
  ['hello','work','talks','experience','skills','contact'].forEach(id=>io.observe(document.getElementById(id)))}
 
-const bar=$('#bar');let lastY=scrollY,tick=0;
+let lastY=scrollY,tick=0;
 addEventListener('scroll',()=>{if(tick)return;tick=requestAnimationFrame(()=>{tick=0;const y=scrollY,st=bar.getBoundingClientRect().top<=.5;
  bar.classList.toggle('stuck',st);if(!st||y<lastY-6)bar.classList.remove('min');else if(y>lastY+6)bar.classList.add('min');if(Math.abs(y-lastY)>6)lastY=y})},{passive:true});
 
