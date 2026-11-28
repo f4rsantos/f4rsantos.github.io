@@ -1,18 +1,18 @@
 """Inline the scripts into dist/fernando-town.html and ship the photos, logos and CV next to it in dist/assets/."""
-import pathlib,shutil,sys
+import pathlib,re,shutil,sys
 root=pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(root/'tools'))
 import media
 
 h=(root/'index.html').read_text(encoding='utf-8')
 for f in ['base.css','town.css','page.css']:
-    tag=f'<link rel="stylesheet" href="{f}">'
-    assert tag in h, f'missing {tag}'
-    h=h.replace(tag,'<style>'+(root/f).read_text(encoding='utf-8')+'</style>')
+    pat=re.compile(r'<link rel="stylesheet" href="'+re.escape(f)+r'(\?v=\w+)?">')
+    assert pat.search(h), f'missing {f}'
+    h=pat.sub(lambda m:'<style>'+(root/f).read_text(encoding='utf-8')+'</style>',h)
 for f in ['engine.js','kit.js','content.js','page.js','town.js']:
-    tag=f'<script src="{f}"></script>'
-    assert tag in h, f'missing {tag}'
-    h=h.replace(tag,'<script>'+(root/f).read_text(encoding='utf-8')+'</script>')
+    pat=re.compile(r'<script src="'+re.escape(f)+r'(\?v=\w+)?"></script>')
+    assert pat.search(h), f'missing {f}'
+    h=pat.sub(lambda m:'<script>'+(root/f).read_text(encoding='utf-8')+'</script>',h)
 dist=root/'dist';dist.mkdir(exist_ok=True)
 (dist/'fernando-town.html').write_text(h,encoding='utf-8')
 web=media.run()
