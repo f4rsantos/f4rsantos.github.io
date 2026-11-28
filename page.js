@@ -30,8 +30,8 @@ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function morph(e,fn,theme){const d=document,R=d.documentElement;if(!d.startViewTransition||reduce()){fn();return}
  const b=e?.currentTarget?.getBoundingClientRect?.(),x=e?.clientX||(b?b.left+b.width/2:innerWidth/2),y=e?.clientY||(b?b.top+b.height/2:0);
  if(theme)R.classList.add('vt-theme');const t=d.startViewTransition(fn);
- if(theme)t.ready.then(()=>{const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-  R.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:950,easing:'cubic-bezier(.7,0,.2,1)',pseudoElement:'::view-transition-new(root)'})}).catch(()=>{});
+ if(theme)t.ready.then(()=>{const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.15+60;
+  R.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:900,easing:'cubic-bezier(.65,0,.35,1)',pseudoElement:'::view-transition-new(root)'})}).catch(()=>{});
  t.finished.finally(()=>R.classList.remove('vt-theme'))}
 function seg(btn,on,a,b){let s=btn.querySelector('.seg');
  if(!s){btn.innerHTML=`<span class="seg${on?' r':''}" aria-hidden="true"><i></i><b>${a}</b><b>${b}</b></span>`;return}
