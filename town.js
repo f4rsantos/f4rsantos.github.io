@@ -562,7 +562,7 @@ cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();tilt=((
 const endPtr=e=>{ptrs.delete(e.pointerId);drag=null;stage.classList.remove('dragging')};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',()=>{hoverId=null;stage.classList.remove('hov');tilt=0;tiltY=0});
-cv.addEventListener('wheel',e=>{if(goal.zoom<=1.001&&e.deltaY>0&&!e.ctrlKey)return;e.preventDefault();goal.zoom=Math.max(1,Math.min(5,goal.zoom*Math.exp(-e.deltaY*.0016)));userMoved()},{passive:false});
+cv.addEventListener('wheel',e=>{if(scrollY>1||(goal.zoom<=1.001&&e.deltaY>0&&!e.ctrlKey))return;e.preventDefault();goal.zoom=Math.max(1,Math.min(5,goal.zoom*Math.exp(-e.deltaY*.0016)));userMoved()},{passive:false});
 cv.addEventListener('click',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>6)return;const id=pick(e);if(id)select(id);else if(focusId)deselect()});
 $('#sign').addEventListener('click',e=>{const b=e.target.closest('.plank');if(!b)return;select(b.dataset.id);if(!reduce)B[b.dataset.id].sy=.88});
 const inView=()=>{const r=stage.getBoundingClientRect();return r.bottom>innerHeight*.4&&r.top<innerHeight*.6};
