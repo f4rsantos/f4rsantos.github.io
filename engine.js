@@ -54,29 +54,33 @@ const AOF=[.42,.62,.82,1];
 /* mode 'static': AO and culling also consider the static world. 'dyn': only the grid itself. */
 function mesh(g,mode='static'){
   const P=[],N=[],C=[],E=[],I=[],SN=[];
-  const S=[g.sx,g.sy,g.sz],O=[g.x0,g.y0,g.z0],st=mode==='static';
+  const d=g.d,gx=g.sx,gz=g.sz,lo=[gx,g.sy,gz],hi=[-1,-1,-1];
+  for(let y=0;y<g.sy;y++)for(let z=0;z<gz;z++){const r=gx*(z+gz*y);for(let x=0;x<gx;x++)if(d[r+x]){
+    if(x<lo[0])lo[0]=x;if(x>hi[0])hi[0]=x;if(y<lo[1])lo[1]=y;if(y>hi[1])hi[1]=y;if(z<lo[2])lo[2]=z;if(z>hi[2])hi[2]=z}}
+  const S=hi[0]<0?[0,0,0]:[hi[0]-lo[0]+1,hi[1]-lo[1]+1,hi[2]-lo[2]+1],O=[g.x0+lo[0],g.y0+lo[1],g.z0+lo[2]],st=mode==='static';
+  const ST=[1,gx*gz,gx],base=hi[0]<0?0:lo[0]+gx*(lo[2]+gz*lo[1]);
   const own=(x,y,z)=>g.get(x,y,z)!==0;
   const occ=st?(x,y,z)=>own(x,y,z)||occS(x,y,z):own;
   const cull=st?(x,y,z)=>own(x,y,z)||gndS(x,y,z):own;
-  const p=[0,0,0],du=[0,0,0],dv=[0,0,0];
+  const p=[0,0,0],du=[0,0,0],dv=[0,0,0];let nx=0,ny=0,nz=0;
+  const o=(ou,ov)=>occ(nx+du[0]*ou+dv[0]*ov,ny+du[1]*ou+dv[1]*ov,nz+du[2]*ou+dv[2]*ov)?1:0;
+  const A=(x1,y1,cc)=>x1&&y1?0:3-(x1+y1+cc);
   for(let a=0;a<3;a++){
     const u=(a+1)%3,v=(a+2)%3;du.fill(0);dv.fill(0);du[u]=1;dv[v]=1;
-    const su=S[u],sv=S[v],mask=new Int32Array(su*sv);
+    const su=S[u],sv=S[v],mask=new Int32Array(su*sv),sa=ST[a],sU=ST[u],sV=ST[v];
     for(const s of [1,-1]){
       const nx0=a===0?s:0,ny0=a===1?s:0,nz0=a===2?s:0;
       for(let q=0;q<S[a];q++){
-        let n=0;
-        for(let j=0;j<sv;j++)for(let i=0;i<su;i++,n++){
+        let n=0;const bq=base+q*sa;
+        for(let j=0;j<sv;j++){const bj=bq+j*sV;for(let i=0;i<su;i++,n++){
+          const c=d[bj+i*sU];if(!c){mask[n]=0;continue}
           p[a]=O[a]+q;p[u]=O[u]+i;p[v]=O[v]+j;
-          const c=g.get(p[0],p[1],p[2]);if(!c){mask[n]=0;continue}
-          const nx=p[0]+nx0,ny=p[1]+ny0,nz=p[2]+nz0;
+          nx=p[0]+nx0;ny=p[1]+ny0;nz=p[2]+nz0;
           if(cull(nx,ny,nz)){mask[n]=0;continue}
-          const o=(ou,ov)=>occ(nx+du[0]*ou+dv[0]*ov,ny+du[1]*ou+dv[1]*ov,nz+du[2]*ou+dv[2]*ov)?1:0;
           const u0=o(-1,0),u1=o(1,0),v0=o(0,-1),v1=o(0,1);
-          const A=(x1,y1,cc)=>x1&&y1?0:3-(x1+y1+cc);
           let sv2=1;if(st){const dn=nx0*SUN_L[0]+ny0*SUN_L[1]+nz0*SUN_L[2];sv2=dn<=0?0:sunAt(p[0]+.5+nx0*.501,p[1]+.5+ny0*.501,p[2]+.5+nz0*.501)}
           mask[n]=c|(A(u0,v0,o(-1,-1))<<16)|(A(u1,v0,o(1,-1))<<18)|(A(u1,v1,o(1,1))<<20)|(A(u0,v1,o(-1,1))<<22)|(sv2<<24);
-        }
+        }}
         n=0;
         for(let j=0;j<sv;j++)for(let i=0;i<su;){
           const m=mask[n];if(!m){i++;n++;continue}

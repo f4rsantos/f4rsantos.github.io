@@ -32,13 +32,15 @@ $('#clock').addEventListener('click',e=>PAGE.morph(e,()=>{manual=!nightGoal();re
 SITE.onLang(()=>{P=SITE.L.P;renderPlanks();renderClock()});
 
 if(!window.THREE||!window.VOX){stage.classList.add('nogl');return}
-const lstep=n=>new Promise(res=>{document.querySelectorAll('#loader [data-s]').forEach(c=>c.classList.toggle('on',+c.dataset.s<=n));$('#ldcap').textContent=U().build[n-1];
- requestAnimationFrame(()=>setTimeout(res,matchMedia('(prefers-reduced-motion: reduce)').matches?0:n===4?400:260))});
+let ldT=0;
+const lstep=async(p,n)=>{const ld=$('#loader');ld.style.setProperty('--p',p);$('#ldpct').textContent=Math.round(p*100)+'%';
+ if(n){ld.querySelectorAll('[data-s]').forEach(c=>c.classList.toggle('on',+c.dataset.s<=n));$('#ldcap').textContent=U().build[n-1]}
+ if(n||performance.now()-ldT>45){await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));ldT=performance.now()}};
 setTimeout(()=>init().catch(e=>{console.error(e);stage.classList.add('nogl')}),30);
 
 /* ================= world ================= */
 async function init(){
-await lstep(1);
+await lstep(.03,1);
 const T3=THREE,{rnd,col,vars,shade,Grid,mesh,voxMat,voxMesh}=VOX,K=KIT,KC=K.C,V=(x,y,z)=>new T3.Vector3(x,y,z);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SX=126,SZ=130,R=2,FX=SX*R,FZ=SZ*R,SW=.5; /* coarse units for layout, fine voxels (R per unit) for geometry; SW = sidewalk height */
@@ -134,7 +136,7 @@ K.tree(W,188,240,1,5,6);K.tree(W,186,254,1,4,5);K.tree(W,250,244,1,4,5,1);K.benc
 const FONT={'0':'111101101101111','1':'010110010010111','2':'111001111100111','5':'111100111001111','9':'111101111001111','\u20ac':'01111000111010000111','L':'100100100100111','G':'111100101101111','3':'111001111001111','B':'110101110101110','M':'101111111101101','%':'101001010100101','-':'000000111000000','P':'110101110100100','R':'110101110101101','O':'111101101101111','A':'010101111101101','D':'110101101101110','S':'011100010001110','F':'111100110100100','E':'111100110100111','?':'110001010000010','!':'010010010000010','+':'000010111010000','V':'101101101101010','I':'111010010010111','.':'000000000000010',' ':'000000000000000'};
 function textW(str){return[...str].reduce((a,ch)=>a+(FONT[ch]||FONT[' ']).length/5+1,0)-1}
 function drawText(set,str,x0,y0,c){let x=x0;[...str].forEach(ch=>{const g=FONT[ch]||FONT[' '],w=g.length/5;for(let r=0;r<5;r++)for(let q=0;q<w;q++)if(g[r*w+q]==='1')set(x+q,y0+4-r,c);x+=w+1})}
-await lstep(2);
+await lstep(.18,2);
 /* ================= buildings ================= */
 const B={};
 const glowAll={value:0},glowTh={value:0},MAT=voxMat(glowAll),MAT_TH=voxMat(glowTh);
@@ -245,8 +247,8 @@ scene.add(sun,sun.target);
  for(const x of[-SX/2,SX/2])for(const y of[-6,50])for(const z of[-SZ/2,SZ/2]){const p=V(x,y,z).applyMatrix4(inv);a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.y);d=Math.max(d,p.y);n=Math.min(n,-p.z);fa=Math.max(fa,-p.z)}
  Object.assign(sc,{left:a-6,right:b+6,bottom:c-6,top:d+6,near:Math.max(1,n-20),far:fa+20});sc.updateProjectionMatrix()}
 
-vg.add(voxMesh(mesh(W),MAT));
-for(const c of FILLC)vg.add(voxMesh(mesh(c.F),MAT));
+vg.add(voxMesh(mesh(W),MAT));await lstep(.4);
+for(const c of FILLC)vg.add(voxMesh(mesh(c.F),MAT));await lstep(.45);let nB=0;
 const PICK=[];
 for(const id in B){
   const{ctx}=B[id],{F,X0,X1,Z0,Z1,ytop}=ctx,mid=(X0+X1)/2;
@@ -260,8 +262,10 @@ for(const id in B){
   const LG=new T3.Group();LG.position.set(X0,0,Z1);cc.add(LG);mk(Lg,LG,X0,Z1);
   const RG=new T3.Group();RG.position.set(X1,0,Z1);cc.add(RG);mk(Rg,RG,X1,Z1);
   Object.assign(B[id],{g,sq,roofG,lidC,LG,RG,open:0,goal:0,lift:0,sy:1,sv:0,fX0:X0,fX1:X1,fZ0:Z0,fZ1:Z1,fytop:ytop,X0:X0/R,X1:X1/R,Z0:Z0/R,Z1:Z1/R,ytop:ytop/R});
+  await lstep(.45+.33*(++nB)/Object.keys(B).length);
 }
 
+await lstep(.8);
 /* ---------- places without doors: the paper crane and the podium ---------- */
 function place(id,x,z,b){const g=new T3.Group(),sq=new T3.Group();g.position.set(x,0,z);sq.position.set(0,0,0);g.add(sq);town.add(g);
   const o=Object.assign({g,sq,open:0,goal:0,lift:0,sy:1,sv:0},b);B[id]=o;return o}
@@ -307,7 +311,7 @@ water.rotation.x=-Math.PI/2;water.position.set(SX/2,-1.6,42);water.receiveShadow
 const stemW=new T3.Mesh(new T3.PlaneGeometry(10,SZ-49),water.material);stemW.rotation.x=-Math.PI/2;stemW.position.set(86,-1.6,49+(SZ-49)/2);town.add(stemW);
 
 
-await lstep(3);
+await lstep(.86,3);
 /* ================= surroundings: the city continues quietly, then fades ================= */
 let MASS=null,RAIL=[];
 {
@@ -376,6 +380,7 @@ const poolM=new T3.MeshBasicMaterial({map:GT,transparent:true,depthWrite:false,b
 for(const[x,y,z]of K.LAMPS){const s=new T3.Sprite(haloM);s.position.set(x/R,y/R,z/R);s.scale.set(4,4,1);town.add(s);
   const p=new T3.Mesh(new T3.PlaneGeometry(12,12),poolM);p.rotation.x=-Math.PI/2;p.position.set(x/R,SW+.03,z/R);town.add(p)}
 
+await lstep(.94);
 /* ================= moving things ================= */
 function dyn(grid,scale=1){const geo=mesh(grid,'dyn');const bb=geo.boundingBox;geo.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);const m=voxMesh(geo,MAT);m.scale.setScalar(scale);const g=new T3.Group();g.add(m);town.add(g);return g}
 function carGrid(c){const g=new Grid(0,0,0,18,7,8);for(const[x,y,z,k]of K.carCells(c))g.set(x,y,z,k);return g}
@@ -672,7 +677,7 @@ function loop(now){if(!running)return;step(now);requestAnimationFrame(loop)}
 function setRun(v){if(v===running)return;running=v;if(v){last=performance.now();requestAnimationFrame(loop)}}
 new IntersectionObserver(es=>setRun(es[0].isIntersecting&&!document.hidden)).observe(stage);
 document.addEventListener('visibilitychange',()=>setRun(!document.hidden));
-await lstep(4);fit();if(!reduce){view.zoom=.62;view.az=AZ0-.55}stage.classList.add('ready');requestAnimationFrame(loop);
+await lstep(1,4);fit();if(!reduce){view.zoom=.62;view.az=AZ0-.55}stage.classList.add('ready');requestAnimationFrame(loop);
 const h0=location.hash.slice(1);if(P[h0])setTimeout(()=>select(h0),500);
 SITE.onLang(()=>{tag.dataset.id='';if(focusId)card.innerHTML=cardHTML(focusId)});
 window.__town={sim:(n,dt)=>{for(let i=0;i<n;i++){t+=dt;stepTraffic(dt)}},truck,tph:()=>tPh,B,cars,boats,select,deselect,setNight:v=>{manual=v;renderClock()},solve:id=>{S[id]=true;renderProgress()},goal,view,hemi,sun,renderer,scene};
