@@ -1,0 +1,12 @@
+node_modules
+dist
+*.local
+coverage
+localDocs
+CLAUDE.md
+.claude
+graphify-out
+__pycache__
+assets/*
+!assets/web/
+!assets/Fernando_Santos_CV.pdf
