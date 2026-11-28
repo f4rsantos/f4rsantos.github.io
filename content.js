@@ -70,7 +70,7 @@ const en={
   beefup:{name:'BeefUp',place:'The gym',kind:'AI workout app for gyms',win:'In use at Vyctory, a gym in Aveiro',short:'Ads everywhere, and none of them yours',
    problem:'Workout apps are full of ads and subscriptions, and a gym can’t make one its own.',
    built:'A private, customisable workout app that uses AI to guide training and connects gym members with their personal trainers, with no ads and no subscriptions. Gyms and trainers can put their own colours and logo on it, and the standard version stays free. Co-created with a small team.',
-   facts:['A first version is in use at Vyctory, a gym in Aveiro','Pitched at Pitch Your Thing 2026, University of Aveiro','I also built vyctory.pt, the gym’s website with integrated support messaging'],
+   facts:['A first version is in use at Vyctory, a gym in Aveiro','Pitched at Pitch Your Thing (Nov 2026), University of Aveiro','I also built vyctory.pt, the gym’s website with integrated support messaging'],
    stack:['Mobile','AI guidance','White-label'],cap:'BeefUp’s workout screen',fixed:'The ads are gone and the gym is flying its own colours.'},
   kademlia:{name:'kademlia-dynamic',place:'The post office',kind:'Kademlia DHT for Python',win:'Featured in PyCoder’s Weekly',short:'The post office is closed for good',
    problem:'A multiplayer game needs players to find each other, with no central server to ask.',
@@ -115,7 +115,7 @@ const en={
   atc:{kind:'1st place · Nov 2026',h:'Aveiro Tech City Hackathon',p:'Ad Omnia won Challenge #1 with a road-risk plugin built on the city’s Living Lab data.'},
   icmcis:{kind:'Paper presentation · May 2026',h:'ICMCIS 2026',p:'Together with the other co-first author, I presented our RF drone detection and classification paper at the International Conference on Military Communication and Information Systems.',l:'Read the paper'},
   pycon:{kind:'Lightning talk · Sep 2026',h:'PyCon Portugal 2026',p:'Five minutes on kademlia-dynamic, a Kademlia DHT written from the original paper.',l:'kademlia-dynamic on PyPI'},
-  pitch:{kind:'Pitch · 2026',h:'Pitch Your Thing',p:'I pitched BeefUp at the University of Aveiro’s pitch event.',l:'Open BeefUp'}},
+  pitch:{kind:'Pitch · Nov 2026',h:'Pitch Your Thing',p:'I pitched BeefUp at the University of Aveiro’s pitch event.',l:'Open BeefUp'}},
  press:{pycoders:{src:'PyCoder’s Weekly',h:'kademlia-dynamic featured in issue #744'},ua:{src:'Universidade de Aveiro',h:'University news on kademlia-dynamic in PyCoder’s Weekly'},nda:{src:'Notícias de Aveiro',h:'UA student’s project featured in a prestigious global Python publication'}}
 };
 
@@ -158,7 +158,7 @@ const pt={
   beefup:{name:'BeefUp',place:'O ginásio',kind:'App de treino com IA para ginásios',win:'Em uso no Vyctory, um ginásio em Aveiro',short:'Anúncios por todo o lado, e nenhum é teu',
    problem:'As apps de treino estão cheias de anúncios e subscrições, e um ginásio não consegue ter uma sua.',
    built:'Uma app de treino privada e personalizável, que usa IA para orientar o treino e liga os sócios do ginásio aos seus personal trainers, sem anúncios nem subscrições. Ginásios e treinadores podem pôr-lhe as suas cores e o seu logótipo, e a versão normal continua gratuita. Cocriada com uma pequena equipa.',
-   facts:['Uma primeira versão está em uso no Vyctory, um ginásio em Aveiro','Apresentada no Pitch Your Thing 2026, Universidade de Aveiro','Também fiz o vyctory.pt, o site do ginásio com mensagens de apoio integradas'],
+   facts:['Uma primeira versão está em uso no Vyctory, um ginásio em Aveiro','Apresentada no Pitch Your Thing (nov 2026), Universidade de Aveiro','Também fiz o vyctory.pt, o site do ginásio com mensagens de apoio integradas'],
    stack:['Mobile','Orientação por IA','White-label'],cap:'O ecrã de treino do BeefUp',fixed:'Os anúncios desapareceram e o ginásio já tem as suas cores.'},
   kademlia:{name:'kademlia-dynamic',place:'Os correios',kind:'DHT Kademlia para Python',win:'Destaque na PyCoder’s Weekly',short:'Os correios fecharam de vez',
    problem:'Um jogo multijogador precisa que os jogadores se encontrem uns aos outros, sem um servidor central a quem perguntar.',
@@ -203,7 +203,7 @@ const pt={
   atc:{kind:'1.º lugar · nov 2026',h:'Aveiro Tech City Hackathon',p:'O Ad Omnia venceu o Desafio #1 com um plugin de risco rodoviário feito com dados do Living Lab da cidade.'},
   icmcis:{kind:'Apresentação de artigo · mai 2026',h:'ICMCIS 2026',p:'Com o outro coprimeiro autor, apresentei o nosso artigo sobre deteção e classificação de drones por RF na International Conference on Military Communication and Information Systems.',l:'Ler o artigo'},
   pycon:{kind:'Lightning talk · set 2026',h:'PyCon Portugal 2026',p:'Cinco minutos sobre o kademlia-dynamic, uma DHT Kademlia escrita a partir do artigo original.',l:'kademlia-dynamic no PyPI'},
-  pitch:{kind:'Pitch · 2026',h:'Pitch Your Thing',p:'Apresentei o BeefUp no evento de pitches da Universidade de Aveiro.',l:'Abrir o BeefUp'}},
+  pitch:{kind:'Pitch · nov 2026',h:'Pitch Your Thing',p:'Apresentei o BeefUp no evento de pitches da Universidade de Aveiro.',l:'Abrir o BeefUp'}},
  press:{pycoders:{src:'PyCoder’s Weekly',h:'kademlia-dynamic em destaque na edição #744'},ua:{src:'Universidade de Aveiro',h:'Notícia da UA sobre o kademlia-dynamic na PyCoder’s Weekly'},nda:{src:'Notícias de Aveiro',h:'“Projeto de estudante da UA destacado em prestigiada publicação mundial de Python”'}}
 };
 
